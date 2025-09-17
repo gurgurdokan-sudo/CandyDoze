@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using TMPro;
+using System.Threading;
 
 public class Shooter : MonoBehaviour
 {
@@ -15,9 +16,8 @@ public class Shooter : MonoBehaviour
     public float shotForce;
     public float shotTorque;
     public float baseWidth;
-
     public TextMeshProUGUI powerText;
-
+    bool jukupot=true;
     void Start()
     {
         shotSound = GetComponent<AudioSource>();
@@ -26,7 +26,7 @@ public class Shooter : MonoBehaviour
     {
         if (Input.GetButtonDown("Fire1")) Shot();
         DrawPower();
-
+        if (candyManager.GetCandyAmount() >= 40&&jukupot) Jukupot();
     }
 
     GameObject SampleCandy()
@@ -60,6 +60,7 @@ public class Shooter : MonoBehaviour
             //Quaternion.Euler(0, 0, 45)
             Quaternion.identity
         );
+
         //一時停止
         //Debug.Break();
 
@@ -93,6 +94,18 @@ public class Shooter : MonoBehaviour
     {
         yield return new WaitForSeconds(RecoverSeconds);
         shotPower++;
+    }
+    public void Jukupot()
+    {
+        int Count = 0;
+        while (Count < 10)
+        {
+            GameObject candy = Instantiate(
+            SampleCandy(), new Vector3(0, 50, 0), Quaternion.identity);
+            candy.transform.SetParent(candyParentTransform, true);
+        }
+            Debug.Log("40over");
+            jukupot = false;
     }
 
 }
