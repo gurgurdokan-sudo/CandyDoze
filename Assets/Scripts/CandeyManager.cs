@@ -1,12 +1,16 @@
 using System.Collections;
 using UnityEngine;
+using TMPro;
 
 public class CandeyManager : MonoBehaviour
 {
+
     const int DefaultCandyAmount = 30;
     const int RecoverySeconds = 10;
     public int candy = DefaultCandyAmount;
     int counter;
+    public TextMeshProUGUI amountText;
+
     public void ConsumeCandy()
     {
         if (candy > 0) candy--;
@@ -19,23 +23,27 @@ public class CandeyManager : MonoBehaviour
     {
         candy += amount;
     }
-    void OnGUI()
+
+    
+    void DrawAmout()
     {
-        GUI.color = Color.black;
-        string labal = "Candy : " + candy;
-        if (counter > 0) labal = labal + "(" + counter + "s)";
-        GUI.Label(new Rect(50, 50, 100, 30), labal);
+        string label = "Candy : " + candy;
+        if (counter > 0) label = label + " (" + counter + "s)";
+        amountText.text = label;
     }
+
     void Update()
     {
         if (candy < DefaultCandyAmount && counter <= 0)
         {
             StartCoroutine(RecoverCandy());
-        }
 
+        }
+        DrawAmout();
     }
     IEnumerator RecoverCandy()
     {
+        counter = RecoverySeconds;
         while (counter > 0)
         {
             yield return new WaitForSeconds(1.0f);
@@ -44,3 +52,4 @@ public class CandeyManager : MonoBehaviour
         candy++;
     }
 }
+

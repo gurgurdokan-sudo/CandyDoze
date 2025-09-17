@@ -1,7 +1,12 @@
+using System.Collections;
 using UnityEngine;
 
 public class Shooter : MonoBehaviour
 {
+    const int MaxShotPower = 5;
+    const int RecoverySeconds = 3;
+
+    int shotPower = MaxShotPower;
     public GameObject[] candyPrefabs;
     public Transform candyParentTransform;
     public CandeyManager candeyManager;
@@ -30,7 +35,7 @@ public class Shooter : MonoBehaviour
     public void Shot()
     {
         if (candeyManager.GetCandyAmount() <= 0) return;
-
+        if (shotPower <= 0) return;
         GameObject candy = Instantiate(
             //何を
             SampleCandy(),
@@ -50,5 +55,26 @@ public class Shooter : MonoBehaviour
         candyRigidBody.AddTorque(new Vector3(0, shotTorque, 0));
 
         candeyManager.ConsumeCandy();
+        ConsumePower();
+    }
+    void OnGUI()
+    {
+        GUI.color = Color.black;
+        string labal = "";
+        for (int i = 0; i < shotPower; i++)
+        {
+            labal = labal + "+";
+        }
+        GUI.Label(new Rect(50, 65, 100, 30), labal);
+    }
+    void ConsumePower()
+    {
+        shotPower--;
+        StartCoroutine(RecoveryPower());
+    }
+    IEnumerator RecoveryPower()
+    {
+        shotPower++;
+        yield return new WaitForSeconds(RecoverySeconds);
     }
 }
