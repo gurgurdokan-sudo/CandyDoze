@@ -1,22 +1,31 @@
 using System.Collections;
 using UnityEngine;
+using TMPro;
 
 public class Shooter : MonoBehaviour
 {
-    const int MaxShotPower = 5;
-    const int RecoverySeconds = 3;
 
+    const int MaxShotPower = 5;
+    const int RecoverSeconds = 3;
     int shotPower = MaxShotPower;
+    AudioSource shotSound;
     public GameObject[] candyPrefabs;
     public Transform candyParentTransform;
-    public CandeyManager candeyManager;
+    public CandeyManager candyManager;
     public float shotForce;
     public float shotTorque;
     public float baseWidth;
 
+    public TextMeshProUGUI powerText;
+
+    void Start()
+    {
+        shotSound = GetComponent<AudioSource>();
+    }
     void Update()
     {
         if (Input.GetButtonDown("Fire1")) Shot();
+        DrawPower();
 
     }
 
@@ -28,14 +37,20 @@ public class Shooter : MonoBehaviour
 
     Vector3 GetInstantiatePosition()
     {
-        float x = baseWidth *
-        (Input.mousePosition.x / Screen.width) - (baseWidth / 2);
+        float x = baseWidth * (Input.mousePosition.x / Screen.width)
+        - (baseWidth / 2);
         return transform.position + new Vector3(x, 0, 0);
     }
     public void Shot()
     {
-        if (candeyManager.GetCandyAmount() <= 0) return;
-        if (shotPower <= 0) return;
+        if (candyManager.GetCandyAmount() <= 0)
+        {
+            return;
+        }
+        if (shotPower <= 0)
+        {
+            return;
+        }
         GameObject candy = Instantiate(
             //何を
             SampleCandy(),
@@ -48,33 +63,36 @@ public class Shooter : MonoBehaviour
         //一時停止
         //Debug.Break();
 
-        candy.transform.parent = candyParentTransform;
+        //candy.transform.parent = candyParentTransform;
+        candy.transform.SetParent(candyParentTransform, true);
 
         Rigidbody candyRigidBody = candy.GetComponent<Rigidbody>();
         candyRigidBody.AddForce(transform.forward * shotForce);
         candyRigidBody.AddTorque(new Vector3(0, shotTorque, 0));
 
-        candeyManager.ConsumeCandy();
+        candyManager.ConsumeCandy();
         ConsumePower();
+        shotSound.Play();
     }
-    void OnGUI()
+    void DrawPower()
     {
-        GUI.color = Color.black;
-        string labal = "";
+        string label = "";
         for (int i = 0; i < shotPower; i++)
         {
-            labal = labal + "+";
+            label = label + "+";
         }
-        GUI.Label(new Rect(50, 65, 100, 30), labal);
+        powerText.text = label;
     }
     void ConsumePower()
     {
         shotPower--;
-        StartCoroutine(RecoveryPower());
+        StartCoroutine(RecoverPower());
     }
-    IEnumerator RecoveryPower()
+
+    IEnumerator RecoverPower()
     {
+        yield return new WaitForSeconds(RecoverSeconds);
         shotPower++;
-        yield return new WaitForSeconds(RecoverySeconds);
     }
+
 }

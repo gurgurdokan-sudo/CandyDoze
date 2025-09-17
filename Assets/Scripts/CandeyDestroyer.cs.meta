@@ -1,2 +1,13 @@
 fileFormatVersion: 2
 guid: 51de941327c602840a6ccf9593c081bb
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - candeyManager: {instanceID: 0}
+  - effectPrefab: {fileID: 5402162521873056036, guid: 0a0d200d083333245b0e152e55ddc294, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
